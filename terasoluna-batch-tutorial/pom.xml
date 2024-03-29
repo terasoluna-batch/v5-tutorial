@@ -4,7 +4,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>org.terasoluna.batch</groupId>
     <artifactId>terasoluna-batch-tutorial</artifactId>
-    <version>5.5.0.RELEASE</version>
+    <version>5.6.0.RELEASE</version>
 
     <name>TERASOLUNA Batch Framework for Java (5.x) Tutorial Project</name>
     <description>Tutorial Project using TERASOLUNA Batch Framework for Java (5.x)</description>
@@ -40,13 +40,12 @@
             <id>terasoluna-batch-snapshots</id>
             <url>http://repo.terasoluna.org/nexus/content/repositories/terasoluna-batch-snapshots/</url>
         </repository>
-
     </repositories>
 
     <properties>
         <!-- == Maven Plugin Versions == -->
         <maven-compiler-plugin.version>3.10.1</maven-compiler-plugin.version>
-        <gmavenplus-plugin.version>1.13.1</gmavenplus-plugin.version>
+        <gmavenplus-plugin.version>3.0.2</gmavenplus-plugin.version>
         <maven-dependency-plugin.version>3.3.0</maven-dependency-plugin.version>
         <maven-resources-plugin.version>3.3.0</maven-resources-plugin.version>
         <maven-jar-plugin.version>3.2.2</maven-jar-plugin.version>
@@ -57,15 +56,15 @@
 
         <!-- == Dependency Versions == -->
         <!-- == Spring Boot Dependencies == -->
-        <org.springframework.boot.version>3.0.1</org.springframework.boot.version>
+        <org.springframework.boot.version>3.2.2</org.springframework.boot.version>
 
         <!-- == TERASOLUNA Batch == -->
         <terasoluna-batch.version>${project.version}</terasoluna-batch.version>
 
         <!-- == Spock == -->
-        <org.spockframework.spock-core.version>2.2-groovy-3.0</org.spockframework.spock-core.version>
-        <org.spockframework.spock-spring.version>2.2-groovy-3.0</org.spockframework.spock-spring.version>
-        <com.athaydes.spock-reports.version>2.3.0-groovy-3.0</com.athaydes.spock-reports.version>
+        <org.spockframework.spock-core.version>2.3-groovy-3.0</org.spockframework.spock-core.version>
+        <org.spockframework.spock-spring.version>2.3-groovy-3.0</org.spockframework.spock-spring.version>
+        <com.athaydes.spock-reports.version>2.5.1-groovy-3.0</com.athaydes.spock-reports.version>
 
         <!-- == Mongo== -->
         <mongo-java-driver.version>2.14.3</mongo-java-driver.version>
@@ -83,11 +82,14 @@
         <!-- == Project Properties == -->
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <encoding>UTF-8</encoding>
-        <java-version>17</java-version>
+        <java-version>21</java-version>
         <project.root.basedir>${project.basedir}</project.root.basedir>
         
         <!-- == Groovy == -->
-        <groovy.version>3.0.11</groovy.version>
+        <groovy.version>3.0.19</groovy.version>
+
+        <!-- == slf4j-api == -->
+        <slf4j-api.version>2.0.12</slf4j-api.version>
 
         <!-- == Java Config/XML Config == -->
         <profile-name>javaconfig</profile-name>
@@ -189,6 +191,13 @@
                 <artifactId>jakarta.el</artifactId>
                 <version>${jakarta.el.version}</version>
             </dependency>
+            <!-- == Begin slf4j-api == -->
+            <dependency>
+                <groupId>org.slf4j</groupId>
+                <artifactId>slf4j-api</artifactId>
+                <version>${slf4j-api.version}</version>
+            </dependency>
+            <!-- == End slf4j-api == -->
         </dependencies>
     </dependencyManagement>
 
@@ -298,6 +307,12 @@
             <groupId>com.athaydes</groupId>
             <artifactId>spock-reports</artifactId>
             <scope>test</scope>
+        </dependency>
+
+        <!-- == Begin slf4j-api == -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
         </dependency>
     </dependencies>
 
@@ -595,6 +610,16 @@
             <id>xmlconfig</id>
             <properties>
                 <profile-name>xmlconfig</profile-name>
+            </properties>
+        </profile>
+
+        <profile>
+            <id>jdk17</id>
+            <activation>
+                <jdk>17</jdk>
+            </activation>
+            <properties>
+                <java-version>17</java-version>
             </properties>
         </profile>
     </profiles>

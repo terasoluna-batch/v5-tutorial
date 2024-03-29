@@ -11,16 +11,16 @@ The tutorial consists of
 
 == Getting started
 * If you would like to try tutorials,
-    Go to https://terasoluna-batch.github.io/guideline/5.5.0.RELEASE/ja/single_index.html#Ch09[Tutorial] and follow the tutorial instructions explained in Development Guideline.
+    Go to https://terasoluna-batch.github.io/guideline/5.6.0.RELEASE/ja/single_index.html#Ch09[Tutorial] and follow the tutorial instructions explained in Development Guideline.
 * If you would like to access completed,
     Please download completed tutorials in this repository. See next section about how to get.
 
 == How to get completed tutorials
 * Get it in one of the following ways:
 ** Download as archived files
-    1. Go to the https://github.com/terasoluna-batch/v5-tutorial/releases/tag/5.5.0.RELEASE[tag/5.5.0.RELEASE] page.
+    1. Go to the https://github.com/terasoluna-batch/v5-tutorial/releases/tag/5.6.0.RELEASE[tag/5.6.0.RELEASE] page.
     2. Download zip or tar.gz files and unzip it.
-** Fork or checkout Refer release tags such as ``5.5.0.RELEASE``.
+** Fork or checkout Refer release tags such as ``5.6.0.RELEASE``.
 
 * Copy the configraion files to the ``src/main`` directory.
 ** Execute the following command in the ``terasoluna-batch-tutorial`` directory.

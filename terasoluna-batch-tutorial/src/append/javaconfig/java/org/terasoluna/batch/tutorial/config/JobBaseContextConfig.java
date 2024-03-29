@@ -21,7 +21,6 @@ import org.springframework.context.annotation.Profile;
 
 /**
  * Job Base Context Configuration.
- *
  * @since 5.5.0
  */
 @Configuration

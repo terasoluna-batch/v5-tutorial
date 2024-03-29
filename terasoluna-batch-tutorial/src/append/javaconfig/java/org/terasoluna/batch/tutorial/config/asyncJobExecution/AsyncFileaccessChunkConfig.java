@@ -67,7 +67,7 @@ public class AsyncFileaccessChunkConfig {
     }
 
     @Bean
-    public ThreadPoolTaskExecutor daemonTaskExecutor(@Value("${async-batch-daemon.job-concurrency-num:#{null}}") int concurrency) {
+    public ThreadPoolTaskExecutor daemonTaskExecutor(@Value("${async-batch-daemon.job-concurrency-num}") int concurrency) {
         final ThreadPoolTaskExecutor threadPoolTaskExecutor = new ThreadPoolTaskExecutor();
         threadPoolTaskExecutor.setCorePoolSize(concurrency);
         threadPoolTaskExecutor.setMaxPoolSize(concurrency);
@@ -76,7 +76,7 @@ public class AsyncFileaccessChunkConfig {
     }
 
     @Bean
-    public ThreadPoolTaskScheduler daemonTaskScheduler(@Value("${async-batch-daemon.scheduler.size:#{null}}") int size) {
+    public ThreadPoolTaskScheduler daemonTaskScheduler(@Value("${async-batch-daemon.scheduler.size}") int size) {
         final ThreadPoolTaskScheduler threadPoolTaskScheduler = new ThreadPoolTaskScheduler();
         threadPoolTaskScheduler.setPoolSize(size);
         return threadPoolTaskScheduler;
@@ -85,8 +85,8 @@ public class AsyncFileaccessChunkConfig {
     @Bean
     public DataSourceInitializer asyncDataSourceInitializer(@Qualifier("adminDataSource") DataSource adminDataSource,
                                                        @Value("${data-source.initialize.enabled:false}") boolean enabled,
-                                                       @Value("${async-batch-daemon.schema.script:#{null}}") Resource script,
-                                                       @Value("${terasoluna-batch.commit.script:#{null}}") Resource commitScript) {
+                                                       @Value("${async-batch-daemon.schema.script}") Resource script,
+                                                       @Value("${terasoluna-batch.commit.script}") Resource commitScript) {
         final DataSourceInitializer asyncDataSourceInitializer = new DataSourceInitializer();
         asyncDataSourceInitializer.setDataSource(adminDataSource);
         asyncDataSourceInitializer.setEnabled(enabled);
@@ -102,8 +102,8 @@ public class AsyncFileaccessChunkConfig {
                                                  BatchJobRequestRepository batchJobRequestRepository,
                                                  @Qualifier("daemonTaskExecutor") ThreadPoolTaskExecutor daemonTaskExecutor,
                                                  AutomaticJobRegistrar automaticJobRegistrar) {
-        return new JobRequestPollTask(batchJobRequestRepository, adminTransactionManager, daemonTaskExecutor, jobOperator,
-            automaticJobRegistrar);
+        return new JobRequestPollTask(batchJobRequestRepository, adminTransactionManager,
+                daemonTaskExecutor, jobOperator, automaticJobRegistrar);
     }
 
     @Bean
@@ -144,7 +144,7 @@ public class AsyncFileaccessChunkConfig {
 
     @Bean
     public ApplicationContextFactory[] applicationContextFactories(final ApplicationContext ctx) throws IOException {
-        return new ApplicationContextFactoryHelper(ctx).load("classpath:/META-INF/jobs/fileaccess/jobPointAddChunk.xml");
+        return new ApplicationContextFactoryHelper(ctx).load("classpath:org/terasoluna/batch/tutorial/jobs/fileaccess/JobPointAddChunkConfig.class");
     }
 
     @Bean

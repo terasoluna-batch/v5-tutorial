@@ -15,6 +15,12 @@
  */
 package org.terasoluna.batch.tutorial.config;
 
+import java.time.Duration;
+import java.util.HashMap;
+import java.util.Map;
+
+import javax.sql.DataSource;
+
 import org.apache.commons.dbcp2.BasicDataSource;
 import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.LocalCacheScope;
@@ -23,25 +29,16 @@ import org.mybatis.spring.SqlSessionFactoryBean;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.springframework.batch.core.configuration.JobRegistry;
 import org.springframework.batch.core.configuration.support.JobRegistryBeanPostProcessor;
-import org.springframework.batch.core.configuration.support.MapJobRegistry;
 import org.springframework.batch.core.converter.JobParametersConverter;
-import org.springframework.batch.core.explore.JobExplorer;
-import org.springframework.batch.core.explore.support.JobExplorerFactoryBean;
-import org.springframework.batch.core.launch.JobLauncher;
-import org.springframework.batch.core.launch.JobOperator;
 import org.springframework.batch.core.launch.support.ExitCodeMapper;
-import org.springframework.batch.core.launch.support.SimpleJobLauncher;
-import org.springframework.batch.core.launch.support.SimpleJobOperator;
 import org.springframework.batch.core.launch.support.SimpleJvmExitCodeMapper;
-import org.springframework.batch.core.repository.JobRepository;
-import org.springframework.batch.core.repository.support.JobRepositoryFactoryBean;
 import org.springframework.batch.item.validator.SpringValidator;
-import org.springframework.batch.support.transaction.ResourcelessTransactionManager;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
 import org.springframework.context.support.ResourceBundleMessageSource;
@@ -54,16 +51,12 @@ import org.springframework.validation.Validator;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 import org.terasoluna.batch.converter.JobParametersConverterImpl;
 
-import javax.sql.DataSource;
-import java.util.HashMap;
-import java.util.Map;
-
 /**
  * Launch Context Configuration.
- *
  * @since 5.5.0
  */
 @Configuration
+@Import(TerasolunaBatchConfiguration.class)
 @PropertySource(value = "classpath:batch-application.properties")
 public class LaunchContextConfig {
 
@@ -73,10 +66,11 @@ public class LaunchContextConfig {
     }
 
     @Bean(destroyMethod = "close")
-    public BasicDataSource adminDataSource(@Value("${admin.jdbc.driver:#{null}}") String driverClassName,
-                                           @Value("${admin.jdbc.url:#{null}}") String url,
-                                           @Value("${admin.jdbc.username:#{null}}") String username,
-                                           @Value("${admin.jdbc.password:#{null}}") String password) {
+    public BasicDataSource adminDataSource(
+            @Value("${admin.jdbc.driver}") String driverClassName,
+            @Value("${admin.jdbc.url}") String url,
+            @Value("${admin.jdbc.username}") String username,
+            @Value("${admin.jdbc.password}") String password) {
         final BasicDataSource dataSource = new BasicDataSource();
         dataSource.setDriverClassName(driverClassName);
         dataSource.setUrl(url);
@@ -84,13 +78,14 @@ public class LaunchContextConfig {
         dataSource.setPassword(password);
         dataSource.setMaxTotal(10);
         dataSource.setMinIdle(1);
-        dataSource.setMaxWaitMillis(5000);
+        dataSource.setMaxWait(Duration.ofMillis(5000L));
         dataSource.setDefaultAutoCommit(false);
         return dataSource;
     }
 
     @Bean
-    public PlatformTransactionManager adminTransactionManager(@Qualifier("adminDataSource") BasicDataSource adminDataSource) {
+    public PlatformTransactionManager adminTransactionManager(
+            @Qualifier("adminDataSource") BasicDataSource adminDataSource) {
         final DataSourceTransactionManager transactionManager = new DataSourceTransactionManager();
         transactionManager.setDataSource(adminDataSource);
         transactionManager.setRollbackOnCommitFailure(true);
@@ -98,57 +93,14 @@ public class LaunchContextConfig {
     }
 
     @Bean
-    public JobRepository jobRepository(@Qualifier("adminDataSource") DataSource adminDataSource,
-                                       @Qualifier("adminTransactionManager") PlatformTransactionManager adminTransactionManager) throws Exception {
-        final JobRepositoryFactoryBean jobRepositoryFactoryBean = new JobRepositoryFactoryBean();
-        jobRepositoryFactoryBean.setDataSource(adminDataSource);
-        jobRepositoryFactoryBean.setTransactionManager(adminTransactionManager);
-        jobRepositoryFactoryBean.setIsolationLevelForCreate("ISOLATION_READ_COMMITTED");
-        jobRepositoryFactoryBean.afterPropertiesSet();
-        return jobRepositoryFactoryBean.getObject();
-    }
-
-    @Bean
-    public JobRegistry jobRegistry() {
-        return new MapJobRegistry();
-    }
-
-    @Bean
-    public JobExplorer jobExplorer(@Qualifier("adminDataSource") DataSource adminDataSource,
-                                   @Qualifier("adminTransactionManager") PlatformTransactionManager adminTransactionManager) throws Exception {
-        final JobExplorerFactoryBean jobExplorerFactoryBean = new JobExplorerFactoryBean();
-        jobExplorerFactoryBean.setDataSource(adminDataSource);
-        jobExplorerFactoryBean.setTransactionManager(adminTransactionManager);
-        jobExplorerFactoryBean.afterPropertiesSet();
-        return jobExplorerFactoryBean.getObject();
-    }
-
-    @Bean
-    public JobParametersConverter jobParametersConverter(@Qualifier("adminDataSource") DataSource adminDataSource) {
+    public JobParametersConverter jobParametersConverter(
+            @Qualifier("adminDataSource") DataSource adminDataSource) {
         return new JobParametersConverterImpl(adminDataSource);
     }
 
     @Bean
-    public JobLauncher jobLauncher(JobRepository jobRepository) {
-        final SimpleJobLauncher simpleJobLauncher = new SimpleJobLauncher();
-        simpleJobLauncher.setJobRepository(jobRepository);
-        return simpleJobLauncher;
-    }
-
-    @Bean
-    public JobOperator jobOperator(JobRepository jobRepository, JobRegistry jobRegistry, JobExplorer jobExplorer,
-                                   JobParametersConverter jobParametersConverter, JobLauncher jobLauncher) {
-        final SimpleJobOperator simpleJobOperator = new SimpleJobOperator();
-        simpleJobOperator.setJobRepository(jobRepository);
-        simpleJobOperator.setJobRegistry(jobRegistry);
-        simpleJobOperator.setJobExplorer(jobExplorer);
-        simpleJobOperator.setJobParametersConverter(jobParametersConverter);
-        simpleJobOperator.setJobLauncher(jobLauncher);
-        return simpleJobOperator;
-    }
-
-    @Bean
-    public JobRegistryBeanPostProcessor jobRegistryBeanPostProcessor(JobRegistry jobRegistry) {
+    public JobRegistryBeanPostProcessor jobRegistryBeanPostProcessor(
+            @Qualifier("jobRegistry") JobRegistry jobRegistry) {
         final JobRegistryBeanPostProcessor jobRegistryBeanPostProcessor = new JobRegistryBeanPostProcessor();
         jobRegistryBeanPostProcessor.setJobRegistry(jobRegistry);
         return jobRegistryBeanPostProcessor;
@@ -171,24 +123,27 @@ public class LaunchContextConfig {
     }
 
     @Bean
-    public DataSourceInitializer adminDataSourceInitializer(@Qualifier("adminDataSource") DataSource adminDataSource,
-                                                       @Value("${data-source.initialize.enabled:false}") boolean enabled,
-                                                       @Value("${spring-batch.schema.script:#{null}}") Resource script,
-                                                       @Value("${terasoluna-batch.commit.script:#{null}}") Resource commitScript) {
+    public DataSourceInitializer dataSourceInitializer(
+            @Qualifier("adminDataSource") DataSource adminDataSource,
+            @Value("${data-source.initialize.enabled:false}") boolean enabled,
+            @Value("${spring-batch.schema.script}") Resource script,
+            @Value("${terasoluna-batch.commit.script}") Resource commitScript) {
         final DataSourceInitializer dataSourceInitializer = new DataSourceInitializer();
         dataSourceInitializer.setDataSource(adminDataSource);
         dataSourceInitializer.setEnabled(enabled);
-        ResourceDatabasePopulator resourceDatabasePopulator = new ResourceDatabasePopulator(script, commitScript);
+        ResourceDatabasePopulator resourceDatabasePopulator = new ResourceDatabasePopulator(
+                script, commitScript);
         resourceDatabasePopulator.setContinueOnError(true);
         dataSourceInitializer.setDatabasePopulator(resourceDatabasePopulator);
         return dataSourceInitializer;
     }
 
     @Bean
-    public DataSourceInitializer jobDataSourceInitializer(@Qualifier("jobDataSource") DataSource jobDataSource,
-                                                       @Value("${data-source.initialize.enabled:true}") boolean enabled,
-                                                       @Value("${tutorial.create-table.script:#{null}}") Resource script,
-                                                       @Value("${tutorial.insert-data.script:#{null}}") Resource commitScript) {
+    public DataSourceInitializer jobDataSourceInitializer(
+            @Qualifier("jobDataSource") DataSource jobDataSource,
+            @Value("${data-source.initialize.enabled:true}") boolean enabled,
+            @Value("${tutorial.create-table.script}") Resource script,
+            @Value("${tutorial.insert-data.script}") Resource commitScript) {
         final DataSourceInitializer dataSourceInitializer = new DataSourceInitializer();
         dataSourceInitializer.setDataSource(jobDataSource);
         dataSourceInitializer.setEnabled(true);
@@ -199,10 +154,11 @@ public class LaunchContextConfig {
     }
 
     @Bean(destroyMethod = "close")
-    public BasicDataSource jobDataSource(@Value("${jdbc.driver:#{null}}") String driverClassName,
-                                         @Value("${jdbc.url:#{null}}") String url,
-                                         @Value("${jdbc.username:#{null}}") String username,
-                                         @Value("${jdbc.password:#{null}}") String password) {
+    public BasicDataSource jobDataSource(
+            @Value("${jdbc.driver}") String driverClassName,
+            @Value("${jdbc.url}") String url,
+            @Value("${jdbc.username}") String username,
+            @Value("${jdbc.password}") String password) {
         final BasicDataSource basicDataSource = new BasicDataSource();
         basicDataSource.setDriverClassName(driverClassName);
         basicDataSource.setUrl(url);
@@ -210,13 +166,14 @@ public class LaunchContextConfig {
         basicDataSource.setPassword(password);
         basicDataSource.setMaxTotal(10);
         basicDataSource.setMinIdle(1);
-        basicDataSource.setMaxWaitMillis(5000);
+        basicDataSource.setMaxWait(Duration.ofMillis(5000L));
         basicDataSource.setDefaultAutoCommit(false);
         return basicDataSource;
     }
 
     @Bean
-    public PlatformTransactionManager jobTransactionManager(@Qualifier("jobDataSource") DataSource jobDataSource) {
+    public PlatformTransactionManager jobTransactionManager(
+            @Qualifier("jobDataSource") DataSource jobDataSource) {
         final DataSourceTransactionManager dataSourceTransactionManager = new DataSourceTransactionManager();
         dataSourceTransactionManager.setDataSource(jobDataSource);
         dataSourceTransactionManager.setRollbackOnCommitFailure(true);
@@ -246,7 +203,8 @@ public class LaunchContextConfig {
     }
 
     @Bean
-    public SqlSessionFactory jobSqlSessionFactory(@Qualifier("jobDataSource") DataSource jobDataSource) throws Exception {
+    public SqlSessionFactory jobSqlSessionFactory(
+            @Qualifier("jobDataSource") DataSource jobDataSource) throws Exception {
         final SqlSessionFactoryBean sqlSessionFactoryBean = new SqlSessionFactoryBean();
         sqlSessionFactoryBean.setDataSource(jobDataSource);
 
@@ -262,7 +220,8 @@ public class LaunchContextConfig {
     }
 
     @Bean
-    public SqlSessionTemplate batchModeSqlSessionTemplate(@Qualifier("jobSqlSessionFactory") SqlSessionFactory jobSqlSessionFactory) {
+    public SqlSessionTemplate batchModeSqlSessionTemplate(
+            @Qualifier("jobSqlSessionFactory") SqlSessionFactory jobSqlSessionFactory) {
         return new SqlSessionTemplate(jobSqlSessionFactory, ExecutorType.BATCH);
     }
 }

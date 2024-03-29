@@ -1,0 +1,92 @@
+/*
+ * Copyright (C) 2024 NTT DATA Corporation
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
+ * either express or implied. See the License for the specific language
+ * governing permissions and limitations under the License.
+ */
+package org.terasoluna.batch.tutorial.jobs.validation;
+
+import org.apache.ibatis.session.SqlSessionFactory;
+import org.mybatis.spring.SqlSessionTemplate;
+import org.mybatis.spring.annotation.MapperScan;
+import org.mybatis.spring.batch.MyBatisBatchItemWriter;
+import org.mybatis.spring.batch.MyBatisCursorItemReader;
+import org.mybatis.spring.batch.builder.MyBatisBatchItemWriterBuilder;
+import org.mybatis.spring.batch.builder.MyBatisCursorItemReaderBuilder;
+import org.springframework.batch.core.Job;
+import org.springframework.batch.core.Step;
+import org.springframework.batch.core.job.builder.JobBuilder;
+import org.springframework.batch.core.repository.JobRepository;
+import org.springframework.batch.core.step.builder.StepBuilder;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.PropertySource;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.terasoluna.batch.tutorial.common.dto.MemberInfoDto;
+import org.terasoluna.batch.tutorial.config.JobBaseContextConfig;
+import org.terasoluna.batch.tutorial.validation.tasklet.PointAddTasklet;
+
+/**
+ * JavaConfig class for JobPointAddTasklet job.
+ *
+ * @since 5.6.0
+ */
+@Configuration
+@Import(JobBaseContextConfig.class)
+@PropertySource(value = "classpath:batch-application.properties")
+@ComponentScan("org.terasoluna.batch.tutorial.validation.tasklet")
+@MapperScan(basePackages = "org.terasoluna.batch.tutorial.common.repository", sqlSessionFactoryRef = "jobSqlSessionFactory")
+public class JobPointAddTaskletConfig {
+
+    @Bean
+    public MyBatisCursorItemReader<MemberInfoDto> reader(
+            @Qualifier("jobSqlSessionFactory") SqlSessionFactory jobSqlSessionFactory) {
+        return new MyBatisCursorItemReaderBuilder<MemberInfoDto>()
+                .sqlSessionFactory(jobSqlSessionFactory)
+                .queryId(
+                        "org.terasoluna.batch.tutorial.common.repository.MemberInfoRepository.cursor")
+                .build();
+    }
+    
+    @Bean
+    public MyBatisBatchItemWriter<MemberInfoDto> writer(
+            @Qualifier("jobSqlSessionFactory") SqlSessionFactory jobSqlSessionFactory,
+            SqlSessionTemplate batchModeSqlSessionTemplate) {
+        return new MyBatisBatchItemWriterBuilder<MemberInfoDto>()
+                .sqlSessionFactory(jobSqlSessionFactory)
+                .statementId(
+                        "org.terasoluna.batch.tutorial.common.repository.MemberInfoRepository.updatePointAndStatus")
+                .sqlSessionTemplate(batchModeSqlSessionTemplate)
+                .build();
+    }
+    
+    @Bean
+    public Step step01(JobRepository jobRepository,
+                       @Qualifier("jobTransactionManager") PlatformTransactionManager transactionManager,
+                       PointAddTasklet tasklet) {
+        return new StepBuilder("jobPointAddTasklet.step01",
+                jobRepository)
+                .tasklet(tasklet, transactionManager)
+                .build();
+    }
+
+    @Bean
+    public Job jobPointAddTasklet(JobRepository jobRepository,
+                                             Step step01) {
+        return new JobBuilder("jobPointAddTasklet", jobRepository)
+                .start(step01)
+                .build();
+    }
+}
