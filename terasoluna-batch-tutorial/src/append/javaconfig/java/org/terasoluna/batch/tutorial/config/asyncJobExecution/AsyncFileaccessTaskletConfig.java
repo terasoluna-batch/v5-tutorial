@@ -31,8 +31,6 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
-import org.springframework.context.annotation.PropertySource;
-import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.ResourceLoader;
 import org.springframework.jdbc.datasource.init.DataSourceInitializer;
@@ -57,14 +55,8 @@ import java.util.Properties;
  */
 @Configuration
 @Import(LaunchContextConfig.class)
-@PropertySource(value = "classpath:batch-application.properties")
 @EnableScheduling
 public class AsyncFileaccessTaskletConfig {
-
-    @Bean
-    public static PropertySourcesPlaceholderConfigurer propertySourcesPlaceholderConfigurer() {
-        return new PropertySourcesPlaceholderConfigurer();
-    }
 
     @Bean
     public ThreadPoolTaskExecutor daemonTaskExecutor(@Value("${async-batch-daemon.job-concurrency-num}") int concurrency) {
@@ -145,13 +137,6 @@ public class AsyncFileaccessTaskletConfig {
     @Bean
     public ApplicationContextFactory[] applicationContextFactories(final ApplicationContext ctx) throws IOException {
         return new ApplicationContextFactoryHelper(ctx).load("classpath:org/terasoluna/batch/tutorial/jobs/fileaccess/JobPointAddTaskletConfig.class");
-    }
-
-    @Bean
-    public JobRegistryBeanPostProcessor jobRegistryBeanPostProcessor(JobRegistry jobRegistry) {
-        final JobRegistryBeanPostProcessor jobRegistryBeanPostProcessor = new JobRegistryBeanPostProcessor();
-        jobRegistryBeanPostProcessor.setJobRegistry(jobRegistry);
-        return jobRegistryBeanPostProcessor;
     }
 
     @Bean

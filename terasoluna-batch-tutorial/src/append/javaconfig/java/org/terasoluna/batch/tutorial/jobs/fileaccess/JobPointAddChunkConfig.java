@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2024 NTT DATA Corporation
+ * Copyright (C) 2024 NTT DATA Group Corporation
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -38,7 +38,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
-import org.springframework.context.annotation.PropertySource;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.util.ClassUtils;
@@ -53,7 +52,6 @@ import org.terasoluna.batch.tutorial.fileaccess.chunk.PointAddItemProcessor;
  */
 @Configuration
 @Import(JobBaseContextConfig.class)
-@PropertySource(value = "classpath:batch-application.properties")
 @ComponentScan("org.terasoluna.batch.tutorial.fileaccess.chunk")
 public class JobPointAddChunkConfig {
 

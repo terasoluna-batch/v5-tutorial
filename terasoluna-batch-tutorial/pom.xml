@@ -4,7 +4,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>org.terasoluna.batch</groupId>
     <artifactId>terasoluna-batch-tutorial</artifactId>
-    <version>5.6.0.RELEASE</version>
+    <version>5.7.0.RELEASE</version>
 
     <name>TERASOLUNA Batch Framework for Java (5.x) Tutorial Project</name>
     <description>Tutorial Project using TERASOLUNA Batch Framework for Java (5.x)</description>
@@ -40,56 +40,31 @@
             <id>terasoluna-batch-snapshots</id>
             <url>http://repo.terasoluna.org/nexus/content/repositories/terasoluna-batch-snapshots/</url>
         </repository>
+
     </repositories>
 
     <properties>
         <!-- == Maven Plugin Versions == -->
-        <maven-compiler-plugin.version>3.10.1</maven-compiler-plugin.version>
-        <gmavenplus-plugin.version>3.0.2</gmavenplus-plugin.version>
-        <maven-dependency-plugin.version>3.3.0</maven-dependency-plugin.version>
-        <maven-resources-plugin.version>3.3.0</maven-resources-plugin.version>
-        <maven-jar-plugin.version>3.2.2</maven-jar-plugin.version>
-        <maven-failsafe-plugin.version>3.0.0-M7</maven-failsafe-plugin.version>
-        <license-maven-plugin.version>4.2.rc3</license-maven-plugin.version>
-        <formatter-maven-plugin.version>2.20.0</formatter-maven-plugin.version>
-        <build-helper-maven-plugin.version>3.3.0</build-helper-maven-plugin.version>
+        <maven-compiler-plugin.version>3.13.0</maven-compiler-plugin.version>
+        <gmavenplus-plugin.version>4.0.1</gmavenplus-plugin.version>
+        <maven-dependency-plugin.version>3.8.1</maven-dependency-plugin.version>
+        <maven-resources-plugin.version>3.3.1</maven-resources-plugin.version>
+        <maven-jar-plugin.version>3.4.2</maven-jar-plugin.version>
+        <maven-failsafe-plugin.version>3.5.2</maven-failsafe-plugin.version>
+        <license-maven-plugin.version>4.6</license-maven-plugin.version>
+        <formatter-maven-plugin.version>2.24.1</formatter-maven-plugin.version>
+        <build-helper-maven-plugin.version>3.6.0</build-helper-maven-plugin.version>
 
         <!-- == Dependency Versions == -->
-        <!-- == Spring Boot Dependencies == -->
-        <org.springframework.boot.version>3.2.2</org.springframework.boot.version>
-
         <!-- == TERASOLUNA Batch == -->
         <terasoluna-batch.version>${project.version}</terasoluna-batch.version>
-
-        <!-- == Spock == -->
-        <org.spockframework.spock-core.version>2.3-groovy-3.0</org.spockframework.spock-core.version>
-        <org.spockframework.spock-spring.version>2.3-groovy-3.0</org.spockframework.spock-spring.version>
-        <com.athaydes.spock-reports.version>2.5.1-groovy-3.0</com.athaydes.spock-reports.version>
-
-        <!-- == Mongo== -->
-        <mongo-java-driver.version>2.14.3</mongo-java-driver.version>
-        <com.gmongo.verson>1.5</com.gmongo.verson>
-
-        <!-- == DBUnit == -->
-        <org.dbunit.dbunit.version>2.7.3</org.dbunit.dbunit.version>
-
-        <!-- == Logback Contrib == -->
-        <ch.qos.logback.contrib.version>0.1.5</ch.qos.logback.contrib.version>
-
-        <!-- == Jakarta == -->
-        <jakarta.el.version>4.0.2</jakarta.el.version>
+        <terasoluna.gfw.bom.version>2.0.0.RELEASE</terasoluna.gfw.bom.version>
 
         <!-- == Project Properties == -->
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <encoding>UTF-8</encoding>
-        <java-version>21</java-version>
+        <java-version>17</java-version>
         <project.root.basedir>${project.basedir}</project.root.basedir>
-        
-        <!-- == Groovy == -->
-        <groovy.version>3.0.19</groovy.version>
-
-        <!-- == slf4j-api == -->
-        <slf4j-api.version>2.0.12</slf4j-api.version>
 
         <!-- == Java Config/XML Config == -->
         <profile-name>javaconfig</profile-name>
@@ -98,106 +73,17 @@
     <dependencyManagement>
         <dependencies>
             <dependency>
-                <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-dependencies</artifactId>
-                <version>${org.springframework.boot.version}</version>
-                <type>pom</type>
-                <scope>import</scope>
-            </dependency>
-            <dependency>
                 <groupId>org.terasoluna.batch</groupId>
                 <artifactId>terasoluna-batch</artifactId>
                 <version>${terasoluna-batch.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.dbunit</groupId>
-                <artifactId>dbunit</artifactId>
-                <version>${org.dbunit.dbunit.version}</version>
+                <groupId>org.terasoluna.bom</groupId>
+                <artifactId>terasoluna-dependencies</artifactId>
+                <version>${terasoluna.gfw.bom.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
             </dependency>
-            <dependency>
-                <groupId>ch.qos.logback.contrib</groupId>
-                <artifactId>logback-mongodb-classic</artifactId>
-                <version>${ch.qos.logback.contrib.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.gmongo</groupId>
-                <artifactId>gmongo</artifactId>
-                <version>${com.gmongo.verson}</version>
-                <exclusions>
-                    <exclusion>
-                        <groupId>org.codehaus.groovy</groupId>
-                        <artifactId>groovy</artifactId>
-                    </exclusion>
-                </exclusions>
-            </dependency>
-            <dependency>
-                <groupId>org.mongodb</groupId>
-                <artifactId>mongo-java-driver</artifactId>
-                <version>${mongo-java-driver.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.spockframework</groupId>
-                <artifactId>spock-core</artifactId>
-                <version>${org.spockframework.spock-core.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.spockframework</groupId>
-                <artifactId>spock-spring</artifactId>
-                <version>${org.spockframework.spock-spring.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.athaydes</groupId>
-                <artifactId>spock-reports</artifactId>
-                <version>${com.athaydes.spock-reports.version}</version>
-                <exclusions>
-                    <exclusion>
-                        <groupId>*</groupId>
-                        <artifactId>*</artifactId>
-                    </exclusion>
-                </exclusions>
-            </dependency>
-            <dependency>
-                <groupId>org.codehaus.groovy</groupId>
-                <artifactId>groovy</artifactId>
-                <version>${groovy.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.codehaus.groovy</groupId>
-                <artifactId>groovy-sql</artifactId>
-                <version>${groovy.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.codehaus.groovy</groupId>
-                <artifactId>groovy-datetime</artifactId>
-                <version>${groovy.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.codehaus.groovy</groupId>
-                <artifactId>groovy-dateutil</artifactId>
-                <version>${groovy.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.codehaus.groovy</groupId>
-                <artifactId>groovy-templates</artifactId>
-                <version>${groovy.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.codehaus.groovy</groupId>
-                <artifactId>groovy-json</artifactId>
-                <version>${groovy.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.glassfish</groupId>
-                <artifactId>jakarta.el</artifactId>
-                <version>${jakarta.el.version}</version>
-            </dependency>
-            <!-- == Begin slf4j-api == -->
-            <dependency>
-                <groupId>org.slf4j</groupId>
-                <artifactId>slf4j-api</artifactId>
-                <version>${slf4j-api.version}</version>
-            </dependency>
-            <!-- == End slf4j-api == -->
         </dependencies>
     </dependencyManagement>
 
@@ -213,8 +99,8 @@
         </dependency>
 
         <dependency>
-            <groupId>org.glassfish</groupId>
-            <artifactId>jakarta.el</artifactId>
+            <groupId>org.apache.tomcat.embed</groupId>
+            <artifactId>tomcat-embed-el</artifactId>
             <scope>runtime</scope>
         </dependency>
 
@@ -279,6 +165,12 @@
         <dependency>
             <groupId>com.gmongo</groupId>
             <artifactId>gmongo</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.codehaus.groovy</groupId>
+                    <artifactId>groovy</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
 
         <dependency>
@@ -307,6 +199,12 @@
             <groupId>com.athaydes</groupId>
             <artifactId>spock-reports</artifactId>
             <scope>test</scope>
+            <exclusions>
+                <exclusion>
+                    <groupId>*</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
 
         <!-- == Begin slf4j-api == -->
@@ -614,12 +512,12 @@
         </profile>
 
         <profile>
-            <id>jdk17</id>
+            <id>jdk21</id>
             <activation>
-                <jdk>17</jdk>
+                <jdk>21</jdk>
             </activation>
             <properties>
-                <java-version>17</java-version>
+                <java-version>21</java-version>
             </properties>
         </profile>
     </profiles>
