@@ -15,7 +15,7 @@
  */
 package org.terasoluna.batch.tutorial.dbaccess.chunk;
 
-import org.springframework.batch.item.ItemProcessor;
+import org.springframework.batch.infrastructure.item.ItemProcessor;
 import org.springframework.stereotype.Component;
 import org.terasoluna.batch.tutorial.common.dto.MemberInfoDto;
 

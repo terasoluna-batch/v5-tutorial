@@ -15,8 +15,8 @@
  */
 package org.terasoluna.batch.tutorial.exceptionhandlingwithlistener.chunk;
 
-import org.springframework.batch.item.ItemProcessor;
-import org.springframework.batch.item.validator.Validator;
+import org.springframework.batch.infrastructure.item.ItemProcessor;
+import org.springframework.batch.infrastructure.item.validator.Validator;
 import org.springframework.stereotype.Component;
 import org.terasoluna.batch.tutorial.common.dto.MemberInfoDto;
 

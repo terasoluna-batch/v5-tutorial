@@ -17,17 +17,19 @@ package org.terasoluna.batch.tutorial.common.listener;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.batch.core.ChunkListener;
+import org.springframework.batch.core.listener.ChunkListener;
 import org.springframework.batch.core.scope.context.ChunkContext;
-import org.springframework.batch.item.validator.ValidationException;
+import org.springframework.batch.infrastructure.item.validator.ValidationException;
 import org.springframework.context.MessageSource;
+import org.springframework.batch.infrastructure.item.Chunk;
 import org.springframework.stereotype.Component;
+import org.terasoluna.batch.tutorial.common.dto.MemberInfoDto;
 
 import jakarta.inject.Inject;
 import java.util.Locale;
 
 @Component
-public class ChunkErrorLoggingListener implements ChunkListener {
+public class ChunkErrorLoggingListener implements ChunkListener<MemberInfoDto, MemberInfoDto> {
     private static final Logger logger = LoggerFactory.getLogger(ChunkErrorLoggingListener.class);
 
     @Inject

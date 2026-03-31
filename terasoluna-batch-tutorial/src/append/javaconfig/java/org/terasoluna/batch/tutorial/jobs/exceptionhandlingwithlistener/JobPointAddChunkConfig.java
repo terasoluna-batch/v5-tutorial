@@ -22,8 +22,8 @@ import org.mybatis.spring.batch.MyBatisBatchItemWriter;
 import org.mybatis.spring.batch.MyBatisCursorItemReader;
 import org.mybatis.spring.batch.builder.MyBatisBatchItemWriterBuilder;
 import org.mybatis.spring.batch.builder.MyBatisCursorItemReaderBuilder;
-import org.springframework.batch.core.Job;
-import org.springframework.batch.core.Step;
+import org.springframework.batch.core.job.Job;
+import org.springframework.batch.core.step.Step;
 import org.springframework.batch.core.job.builder.JobBuilder;
 import org.springframework.batch.core.repository.JobRepository;
 import org.springframework.batch.core.step.builder.StepBuilder;
@@ -93,7 +93,7 @@ public class JobPointAddChunkConfig {
     @Bean
     public Job jobPointAddChunk(JobRepository jobRepository,
                                              Step step01) {
-        return new JobBuilder("jobPointAddChunk", jobRepository)
+        return new JobBuilder(jobRepository)
                 .start(step01)
                 .build();
     }
